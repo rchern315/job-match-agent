@@ -49,6 +49,13 @@ export async function runSearch(admin: SupabaseClient, userId: string, query: st
   if (!profile.success) throw new Error("Add your resume on the Profile page first, so I have something to match against.");
   const prefs = readPreferences(profileRow.preferences);
 
+  // Nothing to search: say so plainly instead of running the search and finding nothing.
+  if (!env.rapidApiKey() && prefs.watched_companies.length === 0) {
+    throw new Error(
+      "There's nowhere to search yet. Add a few companies under \"Companies to watch\" on your Profile page, or add a RapidAPI key for JSearch to search job sites like LinkedIn and Indeed.",
+    );
+  }
+
   const intent = await parseSearchIntent(query, prefs);
 
   const [fromJSearch, fromBoards] = await Promise.all([

@@ -21,7 +21,7 @@ Nothing is ever submitted automatically. This is the job-seeker side of the mark
 
 ### 1. Supabase
 1. Create a free project at [supabase.com](https://supabase.com) under your personal account.
-2. In **SQL Editor**, paste and run `supabase/migrations/0001_init.sql`.
+2. In **SQL Editor**, paste and run each file in `supabase/migrations/`, in order.
 3. In **Authentication > URL Configuration**, set **Site URL** to `http://localhost:3000` for now, and add `http://localhost:3000/auth/callback` to **Redirect URLs**. Add your Vercel URL to both later.
 4. From **Project Settings > API Keys**, copy the project URL, the publishable key and the secret key.
 

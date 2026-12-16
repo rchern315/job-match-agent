@@ -27,6 +27,11 @@ export function readPreferences(raw: unknown): Preferences {
 export const ResumeProfile = z.object({
   full_name: z.string(),
   headline: z.string().describe("One-line professional headline, from the resume's own wording"),
+  location: z
+    .string()
+    .nullable()
+    .default(null)
+    .describe("Where the person lives or wants to work, as written in the resume (e.g. 'Reno, NV'), plus any remote preference it states"),
   summary: z.string(),
   years_experience: z.number().nullable(),
   skills: z.array(z.string()),

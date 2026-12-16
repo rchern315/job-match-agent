@@ -35,6 +35,8 @@ cp .env.example .env.local   # then fill in your own values
 npm install
 npm run dev
 ```
+If Windows blocks Next.js's native compiler ("An Application Control policy has blocked this file"), run `npm run dev:webpack` instead. It uses the WebAssembly compiler, which is slower but isn't blocked.
+
 Open http://localhost:3000, sign in with your email, upload your resume on **Profile**, then search from **Matches**.
 
 ### 4. Deploy

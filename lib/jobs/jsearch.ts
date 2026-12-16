@@ -30,20 +30,28 @@ export async function searchJSearch(intent: SearchIntent): Promise<JobInput[]> {
   const query = intent.location && !intent.remote_only ? `${intent.keywords} in ${intent.location}` : intent.keywords;
   const params = new URLSearchParams({
     query,
-    page: "1",
     num_pages: "2",
+    country: "us",
     date_posted: intent.date_posted,
   });
   if (intent.remote_only) params.set("work_from_home", "true");
 
-  const res = await fetch(`https://${HOST}/search?${params}`, {
-    headers: { "x-rapidapi-key": key, "x-rapidapi-host": HOST },
-    cache: "no-store",
-  });
-  if (!res.ok) throw new Error(`JSearch returned ${res.status}`);
-  const body = (await res.json()) as { data?: JSearchJob[] };
+  // JSearch v5 moved job search to /search-v2 (cursor-based); older plans still use /search.
+  // Try the current path first and fall back if this account doesn't have it.
+  const headers = { "x-rapidapi-key": key, "x-rapidapi-host": HOST };
+  let res = await fetch(`https://${HOST}/search-v2?${params}`, { headers, cache: "no-store" });
+  if (res.status === 404) {
+    params.set("page", "1");
+    res = await fetch(`https://${HOST}/search?${params}`, { headers, cache: "no-store" });
+  }
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw new Error(`JSearch returned ${res.status}: ${detail.slice(0, 200)}`);
+  }
+  const body = (await res.json()) as { data?: JSearchJob[] | { jobs?: JSearchJob[] } };
+  const list = Array.isArray(body.data) ? body.data : (body.data?.jobs ?? []);
 
-  return (body.data ?? [])
+  return list
     .filter((j) => j.job_id && j.job_title && j.job_description)
     .map((j) => ({
       source: "jsearch" as const,
